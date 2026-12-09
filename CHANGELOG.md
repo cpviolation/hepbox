@@ -9,6 +9,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- **The ROOT classes `RooThreshold` and `RooThresholdDAcp` work after `pip install` from git** (0.3.0
+  printed `Missing FileEntry ... pip-req-build-.../cpp/include/RooThreshold.h` when ROOT was available).
+  The ROOT dictionary pointed at headers in pip's temporary build directory. It now includes
+  them by name, the headers are installed in `hepbox/_cpp/include`, and `hepbox._cpp` adds that
+  directory to `ROOT_INCLUDE_PATH` without importing ROOT.
 - **`resultsToDictionary`, `IsGoodFit`, `searchForFitProblems` and `FitAnalyser` now read the
   table written by `SaveFitResults`** (and by `fitToData(..., outname=...)`) as well as the
   `RooArgSet.writeToFile` format; the format is detected automatically (#28). The table has
