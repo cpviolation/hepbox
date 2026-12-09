@@ -9,6 +9,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- **`FitUtils.CombineDatasets` with an empty dictionary** raises a clear `ValueError` instead of an
+  `IndexError`.
 - **The ROOT classes `RooThreshold` and `RooThresholdDAcp` work after `pip install` from git** (0.3.0
   printed `Missing FileEntry ... pip-req-build-.../cpp/include/RooThreshold.h` when ROOT was available).
   The ROOT dictionary pointed at headers in pip's temporary build directory. It now includes

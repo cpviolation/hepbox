@@ -419,3 +419,8 @@ def test_plot_fit_and_residuals_mpl_applies_style_to_its_figure_only(fu):
     assert dict(plt.rcParams) == before
     assert fig is not None and ax2.get_ylim()[0] == 0
     plt.close(fig)
+
+
+def test_combine_datasets_rejects_an_empty_dictionary(fu):
+    with pytest.raises(ValueError, match="empty"):
+        fu.CombineDatasets("comb", "combined", [], None, {})

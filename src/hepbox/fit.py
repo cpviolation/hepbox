@@ -1325,6 +1325,8 @@ class FitUtils:
         Returns:
             (RooDataSet/RooDataHist): the combined dataset
         """
+        if not dsets:
+            raise ValueError("dsets is empty: at least one dataset is needed")
         # check the datasets are all the same type
         dset_type = type(dsets[list(dsets.keys())[0]])
         if not all(type(dsets[key]) is dset_type for key in dsets.keys()):
