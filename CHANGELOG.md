@@ -5,8 +5,6 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-03
-
 ### Fixed
 
 - **`FitUtils.CombineDatasets` with an empty dictionary** raises a clear `ValueError` instead of an
@@ -16,6 +14,11 @@ All notable changes to this project are documented here. The format follows
   The ROOT dictionary pointed at headers in pip's temporary build directory. It now includes
   them by name, the headers are installed in `hepbox/_cpp/include`, and `hepbox._cpp` adds that
   directory to `ROOT_INCLUDE_PATH` without importing ROOT.
+
+## [0.3.0] - 2026-12-03
+
+### Fixed
+
 - **`resultsToDictionary`, `IsGoodFit`, `searchForFitProblems` and `FitAnalyser` now read the
   table written by `SaveFitResults`** (and by `fitToData(..., outname=...)`) as well as the
   `RooArgSet.writeToFile` format; the format is detected automatically (#28). The table has
