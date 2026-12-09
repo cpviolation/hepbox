@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-09
+
 ### Fixed
 
 - **`FitUtils.CombineDatasets` with an empty dictionary** raises a clear `ValueError` instead of an
