@@ -40,10 +40,14 @@ if(HEPBOX_BUILD_ROOT_CLASSES)
     set(HEPBOX_HAS_ROOT ON)
     include(${ROOT_USE_FILE})
 
-    set(AH_ROOT_DICT_HEADERS
+    # Bare header names, found through the include directory: the dictionary payload then
+    # says #include "RooThreshold.h" instead of an absolute path into the build tree, which
+    # does not exist any more once pip has installed the package from a temporary directory.
+    include_directories(${AH_CPP_INCLUDE_DIR})
+    set(AH_ROOT_DICT_HEADERS RooThreshold.h RooThresholdDAcp.h)
+    set(AH_ROOT_DICT_HEADERS_ABS
       ${AH_CPP_INCLUDE_DIR}/RooThreshold.h
-      ${AH_CPP_INCLUDE_DIR}/RooThresholdDAcp.h
-    )
+      ${AH_CPP_INCLUDE_DIR}/RooThresholdDAcp.h)
 
     set(AH_ROOT_LINKDEF ${AH_CPP_INCLUDE_DIR}/LinkDef.h)
 
@@ -70,9 +74,12 @@ if(HEPBOX_BUILD_ROOT_CLASSES)
     set_target_properties(hepbox_root_classes PROPERTIES
       INSTALL_RPATH "${AH_ORIGIN_RPATH}"
     )
-    # library + ROOT dictionary files (ROOT needs them next to the library)
+    # library + ROOT dictionary files (ROOT needs them next to the library) + the headers the
+    # dictionary includes (hepbox._cpp adds this directory to ROOT's include path)
     install(TARGETS hepbox_root_classes
             LIBRARY DESTINATION ${AH_PY_INSTALL_DIR})
+    install(FILES ${AH_ROOT_DICT_HEADERS_ABS}
+            DESTINATION ${AH_PY_INSTALL_DIR}/include)
     install(FILES
       ${CMAKE_CURRENT_BINARY_DIR}/libhepbox_root_classes_rdict.pcm
       ${CMAKE_CURRENT_BINARY_DIR}/libhepbox_root_classes.rootmap

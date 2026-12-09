@@ -5,6 +5,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **`FitUtils.CombineDatasets` with an empty dictionary** raises a clear `ValueError` instead of an
+  `IndexError`.
+- **The ROOT classes `RooThreshold` and `RooThresholdDAcp` work after `pip install` from git** (0.3.0
+  printed `Missing FileEntry ... pip-req-build-.../cpp/include/RooThreshold.h` when ROOT was available).
+  The ROOT dictionary pointed at headers in pip's temporary build directory. It now includes
+  them by name, the headers are installed in `hepbox/_cpp/include`, and `hepbox._cpp` adds that
+  directory to `ROOT_INCLUDE_PATH` without importing ROOT.
+
 ## [0.3.0] - 2026-12-03
 
 ### Fixed
