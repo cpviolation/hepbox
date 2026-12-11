@@ -44,6 +44,7 @@ class FitUtils:
         - GetVarsSet(ws, vlist)
         - SetVarsPrintDigits(ws, ndig)
         - Sweights(ws, data, model, pdfs, nevs, verbose)
+        - SweightsArrays(ws, data, model, pdfs, nevs, verbose)
         - resultsToDictionary(resfile)
         - searchForFitProblems(resfile)
         - GetWorkspaceFromFile(ws_name, file_name)
@@ -1509,8 +1510,49 @@ class FitUtils:
         return
     
 
+    def SweightsArrays(self, ws, obs, data, model_name, pdfs = [''], nevs = [''], verbose=False):
+        """Calculate s-weights and return them as NumPy arrays
+
+        Same calculation as `Sweights`, but the weights are read from the dataset in one call
+        (`RooAbsData.to_numpy`, ROOT >= 6.28) instead of being copied event by event into a
+        `TTree`. Use it for large datasets.
+
+        Args:
+            ws (RooWorkspace): RooFit Workspace
+            obs (str): Name of the observable in the workspace.
+            data (RooDataSet): The dataset. `SPlot` adds the columns `<yield>_sw` to it.
+            model_name (str): Name of the model in the workspace.
+            pdfs (list, optional): Names of the probability density functions in the workspace to fix for the calculation. Defaults to [''].
+            nevs (list, optional): Names of the yields in the workspace to use for the calculation. Defaults to [''].
+
+        Returns:
+            dict: `{'w_<yield>': numpy.ndarray}`, one float64 entry per event, in the same order as `data`
+        """
+        for pdf in pdfs:
+             self.FixVariables(ws, pdf, True, verbose)
+        ws.var(obs).setConstant(False)
+        # Re fitting
+        r.RooMsgService.instance().setSilentMode(True)
+        splot = None
+        try:
+            self.fitToData(ws.pdf(model_name), data, kNLL=True, kChi=False, kSilent=True)
+            # Make splot!
+            splot = r.RooStats.SPlot("sData","An SPlot", data, ws.pdf(model_name), self.GetVarsList(ws, nevs) )
+        finally:
+            r.RooMsgService.instance().reset()
+        # Read all the s-weight columns at once
+        columns = data.to_numpy()
+        weights = {'w_'+nev: np.asarray(columns[nev+'_sw'], dtype=np.float64) for nev in nevs}
+        # Cleanup
+        if splot:
+            del splot
+        return weights
+
     def Sweights(self, ws, obs, data, model_name, pdfs = [''], nevs = [''], verbose=False):
         """Calculate s-weights
+
+        For large datasets prefer `SweightsArrays`, which returns the weights as NumPy arrays
+        and needs no `TTree2Array` round trip.
 
         Args:
             ws (RooWorkspace): RooFit Workspace
@@ -1523,30 +1565,20 @@ class FitUtils:
         Returns:
             dict(tree, vars): A dictionary of trees and variables
         """
-        for pdf in pdfs: 
-             self.FixVariables(ws, pdf, True, verbose)
-        ws.var(obs).setConstant(False)
-        # Re fitting
-        r.RooMsgService.instance().setSilentMode(True)
-        try:
-            self.fitToData(ws.pdf(model_name), data, kNLL=True, kChi=False, kSilent=True)
-            # Make splot!
-            splot = r.RooStats.SPlot("sData","An SPlot", data, ws.pdf(model_name), self.GetVarsList(ws, nevs) )
-        finally:
-            r.RooMsgService.instance().reset()
+        weights = self.SweightsArrays(ws, obs, data, model_name, pdfs, nevs, verbose)
         # Declare a tree
         tVars = {}
         for nev in nevs: tVars['w_'+nev] = 'F'
         t = DefineTree(tVars, 'ntp_sweights', 'tree with s-weights')
-        # Fill the tree
-        for entry in range(0,data.numEntries()):
-            Vars = data.get(entry)
-            for nev in nevs:
-                t['vars']['w_'+nev][0] = Vars.find(nev+'_sw').getVal()
+        # Fill the tree from the arrays (no PyROOT call per event except Fill)
+        buffers = [(t['vars']['w_'+nev], weights['w_'+nev]) for nev in nevs]
+        for entry in range(data.numEntries()):
+            for buf, w in buffers:
+                buf[0] = w[entry]
             t['tree'].Fill()
-        # Cleanup
-        if splot:
-            del splot
+        # The tree is complete: detach it from the Python buffers in t['vars'], so that
+        # keeping only t['tree'] (e.g. TTree2Array(fu.Sweights(...)['tree'])) is safe
+        t['tree'].ResetBranchAddresses()
         return t
 
     def decodeResLine(self,line):

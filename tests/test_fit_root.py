@@ -180,6 +180,40 @@ def test_sweights_restores_message_service_on_failure(fu, monkeypatch):
     assert not r.RooMsgService.instance().silentMode()
 
 
+
+def _sweights_ws(m):
+    ws = fit.r.RooWorkspace("w", "w")
+    getattr(ws, "import")(m["model"])
+    getattr(ws, "import")(m["data"])
+    return ws
+
+
+@pytest.mark.parametrize("weighted", [False, True])
+def test_sweights_arrays_match_tree_output(fu, weighted):
+    # issue #51: the arrays come straight from the dataset and match the tree, event by event
+    ma, mt = build(weighted=weighted), build(weighted=weighted)
+    wsa, wst = _sweights_ws(ma), _sweights_ws(mt)
+    da, dt = wsa.data("d"), wst.data("d")
+    arrays = fu.SweightsArrays(wsa, "x", da, "model", pdfs=["gs", "ex"], nevs=["ns", "nb"])
+    tree = fu.Sweights(wst, "x", dt, "model", pdfs=["gs", "ex"], nevs=["ns", "nb"])["tree"]
+    fromtree = {key: [] for key in arrays}
+    for i in range(tree.GetEntries()):
+        tree.GetEntry(i)
+        for key in fromtree:
+            fromtree[key].append(getattr(tree, key))
+    assert set(arrays) == {"w_ns", "w_nb"}
+    for key, w in arrays.items():
+        assert isinstance(w, np.ndarray) and w.dtype == np.float64
+        assert len(w) == da.numEntries() == tree.GetEntries()
+        # the tree stores float32: the arrays rounded to float32 are identical to it
+        np.testing.assert_array_equal(w.astype(np.float32), np.asarray(fromtree[key], dtype=np.float32))
+        # and they are the <yield>_sw columns of the dataset
+        np.testing.assert_array_equal(w, [da.get(i).find(key[2:] + "_sw").getVal() for i in range(da.numEntries())])
+    # sWeights of each species sum to its fitted yield
+    assert arrays["w_ns"].sum() == pytest.approx(wsa.var("ns").getVal(), rel=1e-6)
+    assert arrays["w_nb"].sum() == pytest.approx(wsa.var("nb").getVal(), rel=1e-6)
+
+
 # --- significance / purity (#30) ---------------------------------------------------
 
 def fitted(fu):
