@@ -46,13 +46,17 @@ string, `O` bool, ...).
 | `SaveTrees(trees, fname)` | writes several trees to one file |
 | `ConvertTChain2DataFrame(chain, columns)` | `TChain` to `pandas.DataFrame` |
 
-For example, to attach sWeights from [`FitUtils.Sweights`](fitting.md#sweights)
+`TTree2Array` returns a 2D array with one column per leaf, in the order of
+`leaves`. For example, to attach sWeights from [`FitUtils.Sweights`](fitting.md#sweights)
 to a DataFrame:
 
 ```python
-w = TTree2Array(t["tree"])
-df["w_sig"] = w["w_nsig"]
+w = TTree2Array(t["tree"], leaves=["w_nsig"])
+df["w_sig"] = w[:, 0]
 ```
+
+For large datasets, `FitUtils.SweightsArrays` returns the weights as arrays
+directly and is much faster.
 
 ## Canvases and PDFs
 

@@ -244,8 +244,23 @@ runs `RooStats.SPlot`. Afterwards:
   entry per event, in the same order as `data`.
 
 Fit the full model **before** calling `Sweights`, because it starts from the
-current parameter values. To use the weights with pandas, see
-[`TTree2Array`](root.md#ttrees).
+current parameter values.
+
+For large datasets, or to use the weights with NumPy or pandas, call
+`SweightsArrays` with the same arguments. It does the same calculation but
+returns the weights as NumPy arrays, read from `data` in one call
+(`RooAbsData.to_numpy`, ROOT ≥ 6.28). It does not build a tree, so no
+[`TTree2Array`](root.md#ttrees) call is needed. On a million events it is
+about 15 times faster than `Sweights` followed by `TTree2Array`:
+
+```python
+w = fu.SweightsArrays(ws, "mass", data, "model",
+                      pdfs=[sig_name, "bkg"], nevs=["nsig", "nbkg"])
+df["w_sig"] = w["w_nsig"]   # float64 array, one entry per event, same order as data
+```
+
+The tree from `Sweights` stores the weights as `float`; the arrays are
+`float64`, and rounded to `float` they are identical to the tree.
 
 ## Compiled RooFit PDFs
 

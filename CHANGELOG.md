@@ -5,6 +5,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **`FitUtils.SweightsArrays`** returns the sWeights as NumPy arrays (`{'w_<yield>': array}`),
+  read from the dataset in one `RooAbsData.to_numpy()` call instead of a Python loop over the
+  events (#51). On a million events it is about 15 times faster than `Sweights` followed by
+  `TTree2Array`. The values are the same as in the `Sweights` tree.
+
+### Changed
+
+- **`FitUtils.Sweights`** still returns the same tree, but fills it from those arrays, without
+  per-event RooFit calls (#51).
+
+### Fixed
+
+- **`TTree2Array(fu.Sweights(...)["tree"])` could crash ROOT** (bus error) when only the tree was
+  kept: its branches still pointed at the freed buffers in `vars`. `Sweights` now detaches the
+  finished tree from them.
+
 ## [0.3.1] - 2026-12-09
 
 ### Fixed
