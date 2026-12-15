@@ -4,6 +4,8 @@ version = "0.3.2"
 description = "Helpers for high-energy-physics analyses: data I/O, binning, kinematics, RooFit fits and plotting"
 readme = "README.md"
 authors = [{ name = "Maurizio Martinelli" }]
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
     "awkward>=2.0",

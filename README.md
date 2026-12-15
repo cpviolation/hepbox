@@ -77,3 +77,7 @@ version = ">=3.20"
 ```
 
 and not `minimum-version = "3.20"`.
+
+## Licence
+
+hepbox is released under the [BSD 3-Clause License](LICENSE).

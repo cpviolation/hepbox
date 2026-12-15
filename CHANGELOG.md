@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **hepbox is released under the BSD 3-Clause licence** (`LICENSE`). The licence is declared
+  in the package metadata and included in the sdist and the wheel.
+
 ## [0.3.2] - 2026-12-11
 
 ### Added
