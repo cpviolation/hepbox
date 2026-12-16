@@ -5,6 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **The installation guide and the README show `pip install hepbox` from PyPI.** They explain
+  that the PyPI package does not include the compiled RooFit PDFs, and how to get them by
+  installing from GitHub with ROOT available.
+
+### Fixed
+
+- **The licence link in the README works on PyPI.** It is now an absolute link to the
+  `LICENSE` file on GitHub; the relative link was broken on the PyPI project page.
+
 ## [0.3.3] - 2026-12-15
 
 ### Added

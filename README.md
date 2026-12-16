@@ -2,6 +2,17 @@
 
 Utilities for analysis workflows, including optional ROOT-based helpers.
 
+## Installation
+
+```bash
+pip install hepbox
+```
+
+The package on PyPI is pure Python and does not include the compiled RooFit PDFs;
+to get them, install from this repository in an environment with ROOT. See the
+[installation guide](https://cpviolation.github.io/hepbox/installation/) and the
+[documentation](https://cpviolation.github.io/hepbox).
+
 ## Checking ROOT availability
 
 ROOT is optional. You can check whether PyROOT is available before calling
@@ -80,4 +91,4 @@ and not `minimum-version = "3.20"`.
 
 ## Licence
 
-hepbox is released under the [BSD 3-Clause License](LICENSE).
+hepbox is released under the [BSD 3-Clause License](https://github.com/cpviolation/hepbox/blob/main/LICENSE).
