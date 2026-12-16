@@ -8,8 +8,14 @@ Utilities for analysis workflows, including optional ROOT-based helpers.
 pip install hepbox
 ```
 
-The package on PyPI is pure Python and does not include the compiled RooFit PDFs;
-to get them, install from this repository in an environment with ROOT. See the
+The wheel on PyPI is pure Python and does not include the compiled RooFit PDFs.
+To get them, build from source in an environment with ROOT:
+
+```bash
+pip install --no-binary hepbox hepbox
+```
+
+See the
 [installation guide](https://cpviolation.github.io/hepbox/installation/) and the
 [documentation](https://cpviolation.github.io/hepbox).
 

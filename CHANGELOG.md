@@ -8,8 +8,9 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 
 - **The installation guide and the README show `pip install hepbox` from PyPI.** They explain
-  that the PyPI package does not include the compiled RooFit PDFs, and how to get them by
-  installing from GitHub with ROOT available.
+  that the PyPI wheel does not include the compiled RooFit PDFs, and how to get them by
+  building from source with ROOT available: `pip install --no-binary hepbox hepbox`, or
+  from GitHub.
 
 ### Fixed
 

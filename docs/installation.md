@@ -15,23 +15,30 @@ Optional extras:
 | `docs` | MkDocs, Material theme, mkdocstrings, mkdocs-jupyter | `pip install "hepbox[docs]"` |
 | `standalone` | `cppyy`, for using compiled classes without a full ROOT install | `pip install "hepbox[standalone]"` |
 
-!!! info "The compiled RooFit PDFs are not in the PyPI package"
-    ROOT cannot be installed from PyPI, so the package on PyPI is pure Python.
-    Everything works with it, including `hepbox.fit` when PyROOT is available,
-    except the two compiled RooFit PDFs (see
+!!! info "`pip install hepbox` does not include the compiled RooFit PDFs"
+    ROOT cannot be installed from PyPI, so the wheel that `pip install hepbox`
+    downloads is pure Python. Everything works with it, including `hepbox.fit`
+    when PyROOT is available, except the two compiled RooFit PDFs (see
     [Compiled RooFit PDFs](guide/fitting.md#compiled-roofit-pdfs)). To get them,
-    install from the GitHub repository in an environment where ROOT is
-    available:
+    build hepbox from source in an environment where ROOT is available, either
+    from the source package on PyPI:
+
+    ```bash
+    pip install --no-binary hepbox hepbox
+    ```
+
+    or from the GitHub repository (add `@vX.Y.Z` to the URL to install a given
+    release):
 
     ```bash
     pip install "hepbox @ git+https://github.com/cpviolation/hepbox.git"
     ```
 
-    Add `@vX.Y.Z` to the URL to install a given release. This builds the package
-    with [scikit-build-core](https://scikit-build-core.readthedocs.io), so it
-    needs CMake 3.20 or later. CMake builds the two PDFs and their Python
-    bindings if it finds ROOT; if not, it prints a warning, skips them, and you
-    get the same pure-Python installation as from PyPI.
+    Both build the package with
+    [scikit-build-core](https://scikit-build-core.readthedocs.io), so they need
+    CMake 3.20 or later and a C++17 compiler. CMake builds the two PDFs and
+    their Python bindings if it finds ROOT; if not, it prints a warning, skips
+    them, and you get the same pure-Python installation as from the wheel.
 
 For development, clone the repository and install it in editable mode:
 
