@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-16
+
 ### Changed
 
 - **The installation guide and the README show `pip install hepbox` from PyPI.** They explain
