@@ -1,19 +1,44 @@
 # Installation
 
-hepbox needs **Python 3.11 or later**. It is not on PyPI yet, so you
-install it from the GitHub repository.
+hepbox needs **Python 3.11 or later**. Install it from
+[PyPI](https://pypi.org/project/hepbox/):
 
 ```bash
-pip install "hepbox @ git+https://github.com/cpviolation/hepbox.git"
+pip install hepbox
 ```
 
 Optional extras:
 
 | Extra | Adds | Install with |
 |---|---|---|
-| `test` | `pytest`, `pytest-cov` | `pip install "hepbox[test] @ git+https://..."` |
-| `docs` | MkDocs, Material theme, mkdocstrings, mkdocs-jupyter | `pip install "hepbox[docs] @ git+https://..."` |
-| `standalone` | `cppyy`, for using compiled classes without a full ROOT install | `pip install "hepbox[standalone] @ git+https://..."` |
+| `test` | `pytest`, `pytest-cov` | `pip install "hepbox[test]"` |
+| `docs` | MkDocs, Material theme, mkdocstrings, mkdocs-jupyter | `pip install "hepbox[docs]"` |
+| `standalone` | `cppyy`, for using compiled classes without a full ROOT install | `pip install "hepbox[standalone]"` |
+
+!!! info "`pip install hepbox` does not include the compiled RooFit PDFs"
+    ROOT cannot be installed from PyPI, so the wheel that `pip install hepbox`
+    downloads is pure Python. Everything works with it, including `hepbox.fit`
+    when PyROOT is available, except the two compiled RooFit PDFs (see
+    [Compiled RooFit PDFs](guide/fitting.md#compiled-roofit-pdfs)). To get them,
+    build hepbox from source in an environment where ROOT is available, either
+    from the source package on PyPI:
+
+    ```bash
+    pip install --no-binary hepbox hepbox
+    ```
+
+    or from the GitHub repository (add `@vX.Y.Z` to the URL to install a given
+    release):
+
+    ```bash
+    pip install "hepbox @ git+https://github.com/cpviolation/hepbox.git"
+    ```
+
+    Both build the package with
+    [scikit-build-core](https://scikit-build-core.readthedocs.io), so they need
+    CMake 3.20 or later and a C++17 compiler. CMake builds the two PDFs and
+    their Python bindings if it finds ROOT; if not, it prints a warning, skips
+    them, and you get the same pure-Python installation as from the wheel.
 
 For development, clone the repository and install it in editable mode:
 
@@ -22,15 +47,6 @@ git clone https://github.com/cpviolation/hepbox.git
 cd hepbox
 pip install -e ".[test,docs]"
 ```
-
-!!! info "The package has a C++ part"
-    The build backend is
-    [scikit-build-core](https://scikit-build-core.readthedocs.io), so
-    installing runs CMake (3.20 or later). If ROOT is found, CMake also builds
-    two RooFit PDFs and their Python bindings (see
-    [Compiled RooFit PDFs](guide/fitting.md#compiled-roofit-pdfs)). If ROOT is
-    not found, CMake prints a warning, skips that part, and you get a
-    pure-Python installation.
 
 ## ROOT is optional
 
